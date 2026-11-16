@@ -413,3 +413,107 @@ body {
   text-align: center;
   padding: 40px 16px;
 }
+
+/* ---------- ЛР-6: выход, удаление, формы входа и добавления ---------- */
+.nav-btn {
+  background: none;
+  border: none;
+}
+
+.grid-card-img-wrapper {
+  position: relative;
+}
+
+.btn-delete,
+.btn-delete:hover,
+.btn-delete:focus,
+.btn-delete:active {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 2px 10px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  background-color: var(--white) !important;
+  color: var(--acc) !important;
+  border: none;
+  border-radius: 10px;
+  font-family: var(--font);
+  font-size: 12px;
+}
+
+.mock-alert {
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 13px;
+  border-radius: 10px;
+}
+
+.form-area {
+  color: var(--text-main);
+}
+
+.page-title {
+  font-family: var(--font);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 22px;
+  color: var(--acc);
+  margin: 4px 0 0;
+}
+
+.epocha-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.epocha-form .form-label {
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 700;
+  font-style: italic;
+  margin-bottom: 4px;
+  color: var(--acc);
+}
+
+.field-hint {
+  font-size: 12px;
+  color: var(--text-search);
+}
+
+.epocha-form input[type='file'] {
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.btn-epocha.btn-wide {
+  width: 100%;
+}
+
+.textarea-input,
+.textarea-input:focus {
+  height: auto;
+  padding: 10px 12px;
+  cursor: text;
+}
+
+.add-preview {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.add-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.date-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}

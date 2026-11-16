@@ -19,7 +19,7 @@ export const StartDateFilter: FC<Props> = ({ value, setValue, onSubmit, loading 
       <Form.Control
         type="date"
         className="search-input"
-        aria-label="Нижняя граница периода"
+        aria-label="Нижняя дата"
         value={value}
         onChange={(e) => setValue(e.target.value)}
       />

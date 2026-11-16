@@ -1,9 +1,11 @@
-import { useEffect, useState, type FC, type SyntheticEvent } from 'react';
+import { useEffect, useRef, useState, type FC, type SyntheticEvent } from 'react';
 import { Button, Spinner } from 'react-bootstrap';
+import { useStore } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
-import { getArchaismDictFeed, getArchaismDicts } from '../modules/archaismDictsApi';
-import type { ArchaismDictFeed } from '../modules/types';
+import { toProxyUrl } from '../api';
 import { DEFAULT_VIDEO, formatDate, ROUTES } from '../Routes';
+import { useAppDispatch, useAppSelector, type RootState } from '../store';
+import { fetchArchaismDictFeed, fetchArchaismDicts, likeArchaismDict } from '../store/archaismDictsSlice';
 
 const onVideoError = (e: SyntheticEvent<HTMLVideoElement>) => {
   const video = e.currentTarget;
@@ -16,34 +18,47 @@ const onVideoError = (e: SyntheticEvent<HTMLVideoElement>) => {
 const FeedPage: FC = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [dict, setDict] = useState<ArchaismDictFeed | null>(null);
-  const [loading, setLoading] = useState(true);
+  const dispatch = useAppDispatch();
+  const store = useStore<RootState>();
+  const { feed: dict, feedLoading, error } = useAppSelector((state) => state.archaismDicts);
+  const isAuthenticated = useAppSelector((state) => state.user.isAuthenticated);
   const [expanded, setExpanded] = useState(false);
+  const loadedByNext = useRef<number | null>(null);
 
   useEffect(() => {
-    setLoading(true);
     setExpanded(false);
-
     if (!id) {
-      getArchaismDicts().then((list) => {
-        if (list.length > 0) {
-          navigate(`${ROUTES.FEED}/${list[0].id}`, { replace: true });
-        } else {
-          setDict(null);
-          setLoading(false);
-        }
+      void dispatch(fetchArchaismDicts()).then(() => {
+        const [first] = store.getState().archaismDicts.list;
+        if (first) navigate(`${ROUTES.FEED}/${first.id}`, { replace: true });
       });
       return;
     }
 
-    getArchaismDictFeed(Number(id))
-      .then(setDict)
-      .finally(() => setLoading(false));
-  }, [id, navigate]);
+    if (loadedByNext.current === Number(id)) {
+      loadedByNext.current = null;
+      return;
+    }
+    void dispatch(fetchArchaismDictFeed({ id: Number(id) }));
+  }, [id, dispatch, navigate, store]);
 
-  const handleNext = () => {
-    if (dict) navigate(`${ROUTES.FEED}/${dict.nextId}`);
+  const handleNext = async () => {
+    if (!dict) return;
+    const action = await dispatch(fetchArchaismDictFeed({ id: dict.id, next: true }));
+    const next = store.getState().archaismDicts.feed;
+    if (next && next.id !== dict.id) {
+      loadedByNext.current = next.id;
+      navigate(`${ROUTES.FEED}/${next.id}`);
+    }
+    else if (fetchArchaismDictFeed.rejected.match(action)) navigate(ROUTES.FEED);
   };
+
+  const handleLike = () => {
+    if (dict) void dispatch(likeArchaismDict({ id: dict.id, like: dict.liked ? 0 : 1 }));
+  };
+
+
+  const loading = !id || feedLoading || (dict ? dict.id !== Number(id) : !error);
 
   if (loading) {
     return (
@@ -56,7 +71,7 @@ const FeedPage: FC = () => {
   if (!dict) {
     return (
       <div className="phone-container screen-grid">
-        <p className="empty-text">Словарь не найден</p>
+        <p className="empty-text">{error ?? 'Словарь не найден'}</p>
       </div>
     );
   }
@@ -66,7 +81,7 @@ const FeedPage: FC = () => {
       <video
         key={dict.id}
         className="bg-video"
-        src={dict.videoUrl || DEFAULT_VIDEO}
+        src={toProxyUrl(dict.videoUrl) || DEFAULT_VIDEO}
         autoPlay
         muted
         loop
@@ -75,11 +90,17 @@ const FeedPage: FC = () => {
       />
 
       <div className="actions-sidebar">
-        <Button variant="link" className="action-btn" disabled title="Лайк — после входа">
-          <img src="/icons/heart.svg" alt="Лайк" className="action-icon" />
+        <Button
+          variant="link"
+          className="action-btn"
+          disabled={!isAuthenticated}
+          onClick={handleLike}
+          title={isAuthenticated ? (dict.liked ? 'Убрать лайк' : 'Лайк') : 'Лайк — после входа'}
+        >
+          <img src={dict.liked ? '/icons/heartfilled.svg' : '/icons/heart.svg'} alt="Лайк" className="action-icon" />
           <span>{dict.likesCount}</span>
         </Button>
-        <Button variant="link" className="action-btn circle-btn" onClick={handleNext} title="Следующий">
+        <Button variant="link" className="action-btn circle-btn" onClick={() => void handleNext()} title="Следующий">
           <img src="/icons/arrowdown.svg" alt="Следующий" className="action-icon" />
         </Button>
         <div className="sidebar-date-info">

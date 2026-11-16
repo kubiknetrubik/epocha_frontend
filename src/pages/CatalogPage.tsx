@@ -1,49 +1,56 @@
 import { useEffect, useState, type FC } from 'react';
-import { Col, Row, Spinner } from 'react-bootstrap';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Alert, Col, Row, Spinner } from 'react-bootstrap';
+import { useNavigate } from 'react-router-dom';
 import { ArchaismDictCard } from '../components/ArchaismDictCard';
 import { StartDateFilter } from '../components/StartDateFilter';
-import { getArchaismDicts } from '../modules/archaismDictsApi';
-import type { ArchaismDictListItem } from '../modules/types';
 import { ROUTES } from '../Routes';
+import { useAppDispatch, useAppSelector } from '../store';
+import { deleteArchaismDict, fetchArchaismDicts, setStartDate } from '../store/archaismDictsSlice';
 
 const CatalogPage: FC = () => {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const appliedStartDate = searchParams.get('startDate') ?? '';
-  const [startDate, setStartDate] = useState(appliedStartDate);
-  const [dicts, setDicts] = useState<ArchaismDictListItem[]>([]);
-  const [loading, setLoading] = useState(false);
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const { startDate, list, listLoading, isMock, error } = useAppSelector((state) => state.archaismDicts);
+  const isAuthenticated = useAppSelector((state) => state.user.isAuthenticated);
+  const [inputValue, setInputValue] = useState(startDate);
 
   useEffect(() => {
-    setLoading(true);
-    getArchaismDicts(appliedStartDate || undefined)
-      .then(setDicts)
-      .finally(() => setLoading(false));
-  }, [appliedStartDate]);
+    void dispatch(fetchArchaismDicts());
+  }, [dispatch, isAuthenticated]);
+
+  useEffect(() => setInputValue(startDate), [startDate]);
 
   const handleSearch = () => {
-    setSearchParams(startDate ? { startDate } : {});
+    dispatch(setStartDate(inputValue));
+    void dispatch(fetchArchaismDicts());
   };
 
   const handleCardClick = (id: number) => navigate(`${ROUTES.FEED}/${id}`);
+  const handleDelete = (id: number) => void dispatch(deleteArchaismDict(id));
 
   return (
     <div className="phone-container screen-grid">
       <div className="scroll-area">
-        <StartDateFilter value={startDate} setValue={setStartDate} onSubmit={handleSearch} loading={loading} />
+        <StartDateFilter value={inputValue} setValue={setInputValue} onSubmit={handleSearch} loading={listLoading} />
 
-        {loading ? (
+        {isMock && <Alert variant="warning" className="mock-alert">Сервер недоступен — показаны демо-данные</Alert>}
+        {error && <Alert variant="danger" className="mock-alert">{error}</Alert>}
+
+        {listLoading ? (
           <div className="loader">
             <Spinner animation="border" />
           </div>
-        ) : dicts.length === 0 ? (
+        ) : list.length === 0 ? (
           <p className="empty-text">Словари не найдены</p>
         ) : (
           <Row xs={2} className="g-2 grid-container">
-            {dicts.map((dict) => (
+            {list.map((dict) => (
               <Col key={dict.id}>
-                <ArchaismDictCard dict={dict} onClick={handleCardClick} />
+                <ArchaismDictCard
+                  dict={dict}
+                  onClick={handleCardClick}
+                  onDelete={isAuthenticated && dict.isMine === 1 ? handleDelete : undefined}
+                />
               </Col>
             ))}
           </Row>

@@ -6,7 +6,7 @@ const published = () =>
     (b.publishedAt ?? '').localeCompare(a.publishedAt ?? ''),
   );
 
-export const getArchaismDicts = async (startDate?: string): Promise<ArchaismDictListItem[]> =>
+export const getMockArchaismDicts = (startDate?: string): ArchaismDictListItem[] =>
   published()
     .filter((d) => !startDate || (d.startDate !== null && d.startDate >= startDate))
     .map(({ id, title, imageUrl, startDate, endDate, likesCount, isMine }) => ({
@@ -19,10 +19,7 @@ export const getArchaismDicts = async (startDate?: string): Promise<ArchaismDict
       isMine,
     }));
 
-export const getArchaismDictFeed = async (
-  id: number,
-  next = false,
-): Promise<ArchaismDictFeed | null> => {
+export const getMockArchaismDictFeed = (id: number, next = false): ArchaismDictFeed | null => {
   const list = published();
   let index = list.findIndex((d) => d.id === id);
   if (index < 0) return null;
