@@ -199,6 +199,7 @@ const archaismDictsSlice = createSlice({
 
       .addCase(fetchArchaismDictDraft.pending, (state) => {
         state.draftLoading = true;
+        state.draft = null;
         state.error = null;
       })
       .addCase(fetchArchaismDictDraft.fulfilled, (state, action) => {

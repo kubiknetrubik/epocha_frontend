@@ -517,3 +517,11 @@ body {
   grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
+
+.draft-title {
+  font-family: var(--font);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--acc);
+  margin: 0;
+}

@@ -1,7 +1,7 @@
 import type { FC } from 'react';
 import { Nav } from 'react-bootstrap';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { api } from '../api';
+import axios from 'axios';
 import { ROUTES } from '../Routes';
 import { useAppDispatch, useAppSelector } from '../store';
 import { resetFilter } from '../store/archaismDictsSlice';
@@ -27,7 +27,7 @@ export const BottomNav: FC = () => {
 
   const handleLogout = async () => {
     try {
-      await api.users.logout();
+      await axios.post('/api/users/logout');
     } finally {
       dispatch(resetUser());
       dispatch(resetFilter());

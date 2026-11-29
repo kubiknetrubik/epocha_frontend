@@ -1,8 +1,7 @@
 import { useState, type FC, type SubmitEvent } from 'react';
 import { Alert, Button, Form } from 'react-bootstrap';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { isAxiosError } from 'axios';
-import { api } from '../api';
+import axios, { isAxiosError } from 'axios';
 import { ROUTES } from '../Routes';
 import { useAppDispatch, useAppSelector } from '../store';
 import { setUser } from '../store/userSlice';
@@ -21,7 +20,10 @@ const LoginPage: FC = () => {
     setError(null);
     setLoading(true);
     try {
-      const { data } = await api.users.login({ username, password });
+      const { data } = await axios.post<{ id: number; username: string }>('/api/users/login', {
+        username,
+        password,
+      });
       dispatch(setUser(data.username));
       navigate(ROUTES.CATALOG);
     } catch (err) {
