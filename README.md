@@ -1,6 +1,8 @@
-# Лабораторная работа № 6
+# Лабораторная работа № 7
 
-## Интерфейс пользователя на React, Redux Toolkit и Axios для определения хронологического слоя текста по словарям архаизмов
+## Адаптивность, PWA, GitHub Pages и HTTPS для приложения «Эпоха» — определение хронологического слоя текста по словарям архаизмов
+
+Демо на GitHub Pages (только mock): https://kubiknetrubik.github.io/epocha_frontend/
 
 Услуга в проекте — исторический словарь архаизмов (таблица `archaism_dicts`). У каждого словаря есть
 **нижняя дата** и **верхняя дата** — период, в который слова словаря вошли в язык. Гость ищет словари
@@ -8,7 +10,7 @@
 словари, ставит лайки и удаляет свои словари.
 
 Стек: React 19, TypeScript, Vite, React Router, React-Bootstrap, Redux Toolkit, Axios,
-swagger-typescript-api. Бэкенд (NestJS): https://github.com/kubiknetrubik/epocha
+swagger-typescript-api, vite-plugin-pwa, gh-pages. Бэкенд (NestJS): https://github.com/kubiknetrubik/epocha
 
 ## Запуск
 
@@ -19,11 +21,63 @@ swagger-typescript-api. Бэкенд (NestJS): https://github.com/kubiknetrubik/
 ```bash
 npm install
 npm run generate-api   # кодогенерация клиента из Swagger (бэкенд должен быть запущен)
-npm run dev            # http://localhost:5173
+npm run dev            # http(s)://localhost:5173 и по IP ноутбука в локальной сети
 npm run build          # сборка в dist/
 ```
 
 Без запущенного бэкенда гость видит mock-данные (см. «Mock при недоступном сервисе»).
+
+## ЛР-7: адаптивность, PWA, Pages, HTTPS
+
+### GitHub Pages (только mock)
+
+```bash
+npm run deploy   # predeploy: build:pages → vite build --mode pages, dist/index.html → dist/404.html; затем gh-pages -d dist
+```
+
+- `vite.config.ts`: в режиме `pages` `base = '/epocha_frontend/'` (имя репозитория), иначе `/`.
+- `main.tsx`: `<BrowserRouter basename={import.meta.env.BASE_URL}>` — маршруты внутри подпапки.
+- Файлы из `public` подключаются через `withBase('icons/…')` (`Routes.ts`), чтобы путь включал base.
+- `IS_PAGES` (`Routes.ts`): на Pages бэкенда нет, поэтому thunk списка и ленты сразу отдают mock.
+- `404.html` — копия `index.html`: Pages открывает приложение и при прямом заходе на `/epocha_frontend/feed/3`.
+- В настройках репозитория: Settings → Pages → Source: ветка `gh-pages`, папка `/ (root)`.
+
+### PWA (`vite-plugin-pwa`)
+
+- `manifest.webmanifest` создаётся из `VitePWA({ manifest })`: название «Эпоха», иконки `pwa-192x192.png`,
+  `pwa-512x512.png`, `maskable-512x512.png`, `display: standalone`, цвета приложения.
+- Service worker (`registerSW` в `main.tsx`) кэширует код, иконки, mock-картинки и видео —
+  установленное приложение работает офлайн.
+- Установка: в браузере телефона «Добавить на главный экран» / «Установить приложение».
+
+### HTTPS и доступ с телефона
+
+Сервер Vite — обратный прокси (`/api` → NestJS `:3000`, `/media` → Silo `:9000`). HTTPS включает
+плагин `vite-plugin-mkcert`: при первом `npm run dev` он скачивает утилиту mkcert, создаёт свой центр
+сертификации (`~/.vite-plugin-mkcert/rootCA.pem`) и сертификат на `localhost`, `127.0.0.1` и IP ноутбука
+в локальной сети. Сертификаты лежат вне проекта и в git не попадают.
+
+```bash
+npm run dev        # https://localhost:5173 и https://192.168.1.20:5173
+```
+
+`server.host: true` открывает сервер в локальной сети: телефон в той же Wi-Fi сети открывает
+`https://<IP ноутбука>:5173`, все запросы к бэкенду идут через прокси на ноутбуке. Чтобы браузер
+доверял сертификату и регистрировал Service Worker, `rootCA.pem` устанавливается как доверенный
+корневой сертификат (Windows: «Доверенные корневые центры сертификации», Android: «Установить
+сертификат → Сертификат ЦС»).
+
+### Адаптивность (`index.css`)
+
+| Ширина экрана | Колонок в плитке | Ширина карточки |
+| --- | --- | --- |
+| меньше 344px | 1 | вся ширина |
+| 344–599px (телефон) | 2 | от 160px (`flex: 1 1 160px`) |
+| от 600px (планшет, ноутбук) | 3 | от 220px (`flex-basis: 220px`), плитка не шире 760px |
+
+- Плитка: `display: flex; flex-wrap: wrap; gap: 12px` — карточки переносятся на новую строку.
+- Лента: на широком экране карточка описания по центру, не шире 560px, крупнее шрифты.
+- Формы входа и добавления — не шире 480px, нижняя панель — не шире 560px, по центру.
 
 ## Как устроено
 

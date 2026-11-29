@@ -2,7 +2,7 @@ import type { FC } from 'react';
 import { Nav } from 'react-bootstrap';
 import { NavLink, useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { ROUTES } from '../Routes';
+import { ROUTES, withBase } from '../Routes';
 import { useAppDispatch, useAppSelector } from '../store';
 import { resetFilter } from '../store/archaismDictsSlice';
 import { resetUser } from '../store/userSlice';
@@ -20,9 +20,9 @@ export const BottomNav: FC = () => {
   const navigate = useNavigate();
 
   const tabs: TabItem[] = [
-    { to: ROUTES.FEED, icon: '/icons/homesmall.svg', label: 'Лента', disabled: false },
-    { to: ROUTES.ADD, icon: '/icons/addsmall.svg', label: 'Добавление', disabled: !isAuthenticated },
-    { to: ROUTES.CATALOG, icon: '/icons/gridsmall.svg', label: 'Плитка', disabled: false },
+    { to: ROUTES.FEED, icon: withBase('icons/homesmall.svg'), label: 'Лента', disabled: false },
+    { to: ROUTES.ADD, icon: withBase('icons/addsmall.svg'), label: 'Добавление', disabled: !isAuthenticated },
+    { to: ROUTES.CATALOG, icon: withBase('icons/gridsmall.svg'), label: 'Плитка', disabled: false },
   ];
 
   const handleLogout = async () => {
@@ -53,11 +53,11 @@ export const BottomNav: FC = () => {
       <Nav.Item className="tabbar-item">
         {isAuthenticated ? (
           <Nav.Link as="button" className="nav-item nav-btn" title={`Выход (${username})`} onClick={handleLogout}>
-            <img src="/icons/logoutsmall.svg" alt="Выход" className="nav-icon" />
+            <img src={withBase('icons/logoutsmall.svg')} alt="Выход" className="nav-icon" />
           </Nav.Link>
         ) : (
           <Nav.Link as={NavLink} to={ROUTES.LOGIN} className="nav-item" title="Вход">
-            <img src="/icons/loginsmall.svg" alt="Вход" className="nav-icon" />
+            <img src={withBase('icons/loginsmall.svg')} alt="Вход" className="nav-icon" />
           </Nav.Link>
         )}
       </Nav.Item>

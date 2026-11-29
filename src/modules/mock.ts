@@ -1,3 +1,4 @@
+import { withBase } from '../Routes';
 import type { ArchaismDictFeed } from './types';
 
 export const ARCHAISM_DICTS_MOCK: Omit<ArchaismDictFeed, 'nextId'>[] = [
@@ -6,8 +7,8 @@ export const ARCHAISM_DICTS_MOCK: Omit<ArchaismDictFeed, 'nextId'>[] = [
     title: 'Словарь архаизмов и терминов Петровской эпохи',
     description:
       'Свод заимствований и неологизмов начала XVIII века. Включает морские термины, чины Табели о рангах, административную лексику, а также описания бытовых новшеств и ассамблей.',
-    imageUrl: '/mock/1.jpg',
-    videoUrl: '/mock/1_vid.mp4',
+    imageUrl: withBase('mock/1.jpg'),
+    videoUrl: withBase('mock/1_vid.mp4'),
     startDate: '1700-01-01',
     endDate: '1725-12-31',
     status: 'published',
@@ -21,8 +22,8 @@ export const ARCHAISM_DICTS_MOCK: Omit<ArchaismDictFeed, 'nextId'>[] = [
     title: 'Словарь русского языка XI–XVII веков',
     description:
       'Исторический словарь лексики древнерусского периода: старославянизмы, устаревшие названия частей тела, предметов быта и одежды. Толкования грамот, берестяных писем и летописей.',
-    imageUrl: '/mock/2.jpg',
-    videoUrl: '/mock/2_vid.mp4',
+    imageUrl: withBase('mock/2.jpg'),
+    videoUrl: withBase('mock/2_vid.mp4'),
     startDate: '1000-01-01',
     endDate: '1699-12-31',
     status: 'published',
@@ -36,8 +37,8 @@ export const ARCHAISM_DICTS_MOCK: Omit<ArchaismDictFeed, 'nextId'>[] = [
     title: 'Словарь лексики Пушкинской поры и XIX века',
     description:
       'Дворянский быт, общественные институты и карамзинизмы (конкорс, боливар, оброк, гусар). Помогает разобраться в нюансах поэтической и прозаической речи Золотого века.',
-    imageUrl: '/mock/3.jpg',
-    videoUrl: '/mock/3_vid.mp4',
+    imageUrl: withBase('mock/3.jpg'),
+    videoUrl: withBase('mock/3_vid.mp4'),
     startDate: '1800-01-01',
     endDate: '1899-12-31',
     status: 'published',

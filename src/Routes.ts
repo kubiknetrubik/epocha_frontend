@@ -8,9 +8,12 @@ export const ROUTES = {
 
 export type RouteKeyType = keyof typeof ROUTES;
 
+export const withBase = (path: string) => import.meta.env.BASE_URL + path.replace(/^\//, '');
 
-export const DEFAULT_IMAGE = '/DefaultImage.jpg';
-export const DEFAULT_VIDEO = '/DefaultVideo.mp4';
+export const IS_PAGES = import.meta.env.MODE === 'pages';
+
+export const DEFAULT_IMAGE = withBase('DefaultImage.jpg');
+export const DEFAULT_VIDEO = withBase('DefaultVideo.mp4');
 
 
 export const formatDate = (value: string | null) =>

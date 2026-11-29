@@ -1,7 +1,7 @@
 import type { FC, MouseEvent, SyntheticEvent } from 'react';
 import { Button, Card } from 'react-bootstrap';
 import { toProxyUrl } from '../api';
-import { DEFAULT_IMAGE, formatDate } from '../Routes';
+import { DEFAULT_IMAGE, formatDate, withBase } from '../Routes';
 import type { ArchaismDictListItem } from '../modules/types';
 
 interface Props {
@@ -40,7 +40,7 @@ export const ArchaismDictCard: FC<Props> = ({ dict, onClick, onDelete }) => {
           {dict.title}
         </Card.Title>
         <div className="grid-card-likes">
-          <img src="/icons/heart.svg" alt="Лайки" className="heart-grid" />
+          <img src={withBase('icons/heart.svg')} alt="Лайки" className="heart-grid" />
           <span className="likes-counter">{dict.likesCount}</span>
         </div>
         <div className="grid-card-limit">Нижняя дата: {formatDate(dict.startDate)}</div>

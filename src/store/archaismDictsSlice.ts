@@ -5,6 +5,7 @@ import type { CreateDictFormDto } from '../api/Api';
 import type { ArchaismDictDetail, ArchaismDictFeed, ArchaismDictListItem } from '../modules/types';
 import { getMockArchaismDictFeed, getMockArchaismDicts } from '../modules/mockApi';
 import type { RootState } from '.';
+import { IS_PAGES } from '../Routes';
 
 interface ArchaismDictsState {
   startDate: string;
@@ -54,6 +55,7 @@ export const fetchArchaismDicts = createAsyncThunk(
   'archaismDicts/fetchArchaismDicts',
   async (_, { getState, rejectWithValue }) => {
     const { startDate } = (getState() as RootState).archaismDicts;
+    if (IS_PAGES) return rejectWithValue(USE_MOCK); // GitHub Pages работает только с mock
     try {
       const { data } = await api.dicts.list(startDate ? { startDate } : {});
       return data;
@@ -66,6 +68,7 @@ export const fetchArchaismDicts = createAsyncThunk(
 export const fetchArchaismDictFeed = createAsyncThunk(
   'archaismDicts/fetchArchaismDictFeed',
   async ({ id, next = false }: { id: number; next?: boolean }, { getState, rejectWithValue }) => {
+    if (IS_PAGES) return rejectWithValue(USE_MOCK); // GitHub Pages работает только с mock
     try {
       const { data } = await api.dicts.feed({ id, next });
       return data;

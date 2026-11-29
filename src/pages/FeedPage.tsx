@@ -3,7 +3,7 @@ import { Button, Spinner } from 'react-bootstrap';
 import { useStore } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toProxyUrl } from '../api';
-import { DEFAULT_VIDEO, formatDate, ROUTES } from '../Routes';
+import { DEFAULT_VIDEO, formatDate, ROUTES, withBase } from '../Routes';
 import { useAppDispatch, useAppSelector, type RootState } from '../store';
 import { fetchArchaismDictFeed, fetchArchaismDicts, likeArchaismDict } from '../store/archaismDictsSlice';
 
@@ -77,7 +77,7 @@ const FeedPage: FC = () => {
   }
 
   return (
-    <div className="phone-container">
+    <div className="phone-container screen-feed">
       <video
         key={dict.id}
         className="bg-video"
@@ -97,11 +97,11 @@ const FeedPage: FC = () => {
           onClick={handleLike}
           title={isAuthenticated ? (dict.liked ? 'Убрать лайк' : 'Лайк') : 'Лайк — после входа'}
         >
-          <img src={dict.liked ? '/icons/heartfilled.svg' : '/icons/heart.svg'} alt="Лайк" className="action-icon" />
+          <img src={withBase(dict.liked ? 'icons/heartfilled.svg' : 'icons/heart.svg')} alt="Лайк" className="action-icon" />
           <span>{dict.likesCount}</span>
         </Button>
         <Button variant="link" className="action-btn circle-btn" onClick={() => void handleNext()} title="Следующий">
-          <img src="/icons/arrowdown.svg" alt="Следующий" className="action-icon" />
+          <img src={withBase('icons/arrowdown.svg')} alt="Следующий" className="action-icon" />
         </Button>
         <div className="sidebar-date-info">
           <span className="date-label">Даты</span>
@@ -121,7 +121,7 @@ const FeedPage: FC = () => {
             aria-label={expanded ? 'Свернуть описание' : 'Развернуть описание'}
             onClick={() => setExpanded((v) => !v)}
           >
-            <img src="/icons/chevronup.svg" alt={expanded ? 'Меньше' : 'Больше'} className="chevron-icon" />
+            <img src={withBase('icons/chevronup.svg')} alt={expanded ? 'Меньше' : 'Больше'} className="chevron-icon" />
           </button>
         </div>
       </div>

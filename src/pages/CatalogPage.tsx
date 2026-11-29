@@ -1,9 +1,9 @@
 import { useEffect, useState, type FC } from 'react';
-import { Alert, Col, Row, Spinner } from 'react-bootstrap';
+import { Alert, Spinner } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import { ArchaismDictCard } from '../components/ArchaismDictCard';
 import { StartDateFilter } from '../components/StartDateFilter';
-import { ROUTES } from '../Routes';
+import { IS_PAGES, ROUTES } from '../Routes';
 import { useAppDispatch, useAppSelector } from '../store';
 import { deleteArchaismDict, fetchArchaismDicts, setStartDate } from '../store/archaismDictsSlice';
 
@@ -33,7 +33,9 @@ const CatalogPage: FC = () => {
       <div className="scroll-area">
         <StartDateFilter value={inputValue} setValue={setInputValue} onSubmit={handleSearch} loading={listLoading} />
 
-        {isMock && <Alert variant="warning" className="mock-alert">Сервер недоступен — показаны демо-данные</Alert>}
+        {isMock && !IS_PAGES && (
+          <Alert variant="warning" className="mock-alert">Сервер недоступен — показаны демо-данные</Alert>
+        )}
         {error && <Alert variant="danger" className="mock-alert">{error}</Alert>}
 
         {listLoading ? (
@@ -43,17 +45,17 @@ const CatalogPage: FC = () => {
         ) : list.length === 0 ? (
           <p className="empty-text">Словари не найдены</p>
         ) : (
-          <Row xs={2} className="g-2 grid-container">
+          <div className="grid-container">
             {list.map((dict) => (
-              <Col key={dict.id}>
+              <div className="grid-item" key={dict.id}>
                 <ArchaismDictCard
                   dict={dict}
                   onClick={handleCardClick}
                   onDelete={isAuthenticated && dict.isMine === 1 ? handleDelete : undefined}
                 />
-              </Col>
+              </div>
             ))}
-          </Row>
+          </div>
         )}
       </div>
     </div>
