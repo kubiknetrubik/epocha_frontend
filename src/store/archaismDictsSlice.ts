@@ -7,10 +7,17 @@ import { getMockArchaismDictFeed, getMockArchaismDicts } from '../modules/mockAp
 import type { RootState } from '.';
 import { IS_PAGES } from '../Routes';
 
+export const PAGE_SIZE = 12;
+
 interface ArchaismDictsState {
   startDate: string;
   list: ArchaismDictListItem[];
   listLoading: boolean;
+  page: number;
+  total: number;
+  totalPages: number;
+  timeMs: number | null;
+  feedReady: boolean;
   feed: ArchaismDictFeed | null;
   feedLoading: boolean;
   draft: ArchaismDictDetail | null;
@@ -24,6 +31,11 @@ const initialState: ArchaismDictsState = {
   startDate: '',
   list: [],
   listLoading: false,
+  page: 1,
+  total: 0,
+  totalPages: 0,
+  timeMs: null,
+  feedReady: false,
   feed: null,
   feedLoading: false,
   draft: null,
@@ -54,10 +66,10 @@ const rejectToMock = (e: unknown, getState: () => unknown, fallback: string) =>
 export const fetchArchaismDicts = createAsyncThunk(
   'archaismDicts/fetchArchaismDicts',
   async (_, { getState, rejectWithValue }) => {
-    const { startDate } = (getState() as RootState).archaismDicts;
+    const { startDate, page } = (getState() as RootState).archaismDicts;
     if (IS_PAGES) return rejectWithValue(USE_MOCK); // GitHub Pages работает только с mock
     try {
-      const { data } = await api.dicts.list(startDate ? { startDate } : {});
+      const { data } = await api.dicts.list({ ...(startDate ? { startDate } : {}), page, limit: PAGE_SIZE });
       return data;
     } catch (e) {
       return rejectWithValue(rejectToMock(e, getState, 'Не удалось загрузить словари'));
@@ -65,12 +77,22 @@ export const fetchArchaismDicts = createAsyncThunk(
   },
 );
 
+export const initFeed = createAsyncThunk('archaismDicts/initFeed', async (_, { rejectWithValue }) => {
+  if (IS_PAGES) return rejectWithValue(USE_MOCK);
+  try {
+    const { data } = await api.dicts.initFeed();
+    return data;
+  } catch {
+    return rejectWithValue(USE_MOCK);
+  }
+});
+
 export const fetchArchaismDictFeed = createAsyncThunk(
   'archaismDicts/fetchArchaismDictFeed',
-  async ({ id, next = false }: { id: number; next?: boolean }, { getState, rejectWithValue }) => {
-    if (IS_PAGES) return rejectWithValue(USE_MOCK); // GitHub Pages работает только с mock
+  async ({ id, next = false }: { id?: number; next?: boolean }, { getState, rejectWithValue }) => {
+    if (IS_PAGES) return rejectWithValue(USE_MOCK);
     try {
-      const { data } = await api.dicts.feed({ id, next });
+      const { data } = await api.dicts.feed({ ...(id ? { id } : {}), next });
       return data;
     } catch (e) {
       return rejectWithValue(rejectToMock(e, getState, 'Словарь не найден'));
@@ -149,9 +171,14 @@ const archaismDictsSlice = createSlice({
   reducers: {
     setStartDate(state, action: PayloadAction<string>) {
       state.startDate = action.payload;
+      state.page = 1;
+    },
+    setPage(state, action: PayloadAction<number>) {
+      state.page = action.payload;
     },
     resetFilter(state) {
       state.startDate = '';
+      state.page = 1;
     },
     clearError(state) {
       state.error = null;
@@ -165,18 +192,34 @@ const archaismDictsSlice = createSlice({
       })
       .addCase(fetchArchaismDicts.fulfilled, (state, action) => {
         state.listLoading = false;
-        state.list = action.payload;
+        state.list = action.payload.data;
+        state.total = action.payload.total;
+        state.totalPages = Math.ceil(action.payload.total / PAGE_SIZE);
+        state.timeMs = action.payload.timeMs;
         state.isMock = false;
       })
       .addCase(fetchArchaismDicts.rejected, (state, action) => {
         state.listLoading = false;
+        state.timeMs = null;
         if (action.payload === USE_MOCK) {
-          state.list = getMockArchaismDicts(state.startDate || undefined);
+          const all = getMockArchaismDicts(state.startDate || undefined);
+          state.list = all.slice((state.page - 1) * PAGE_SIZE, state.page * PAGE_SIZE);
+          state.total = all.length;
+          state.totalPages = Math.ceil(all.length / PAGE_SIZE);
           state.isMock = true;
         } else {
           state.list = [];
+          state.total = 0;
+          state.totalPages = 0;
           state.error = action.payload as string;
         }
+      })
+
+      .addCase(initFeed.fulfilled, (state) => {
+        state.feedReady = true;
+      })
+      .addCase(initFeed.rejected, (state) => {
+        state.feedReady = true;
       })
 
       .addCase(fetchArchaismDictFeed.pending, (state) => {
@@ -242,6 +285,7 @@ const archaismDictsSlice = createSlice({
 
       .addCase(deleteArchaismDict.fulfilled, (state, action) => {
         state.list = state.list.filter((d) => d.id !== action.payload.id);
+        state.total = Math.max(0, state.total - 1);
       })
       .addCase(deleteArchaismDict.rejected, (state, action) => {
         state.error = action.payload as string;
@@ -262,5 +306,5 @@ const archaismDictsSlice = createSlice({
   },
 });
 
-export const { setStartDate, resetFilter, clearError } = archaismDictsSlice.actions;
+export const { setStartDate, setPage, resetFilter, clearError } = archaismDictsSlice.actions;
 export default archaismDictsSlice.reducer;

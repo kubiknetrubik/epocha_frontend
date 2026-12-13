@@ -27,6 +27,37 @@ export interface DictListItemDto {
   isMine: 0 | 1;
 }
 
+export interface DictListPageDto {
+  /**
+   * Всего словарей с учётом фильтра
+   * @example 94950
+   */
+  total: number;
+  /** @example 1 */
+  page: number;
+  /** @example 12 */
+  limit: number;
+  /**
+   * Время выполнения запросов к БД, мс
+   * @example 3.2
+   */
+  timeMs: number;
+  data: DictListItemDto[];
+}
+
+export interface FeedInitDto {
+  /**
+   * Сколько карточек попало в новую ленту
+   * @example 100
+   */
+  feedSize: number;
+  /**
+   * ID первой карточки ленты
+   * @example 17
+   */
+  firstId: number;
+}
+
 export interface DictFeedDto {
   /** @example 1 */
   id: number;
@@ -49,10 +80,20 @@ export interface DictFeedDto {
   /** 1 — создатель словаря текущий пользователь */
   isMine: 0 | 1;
   /**
-   * ID следующего словаря в ленте (по кругу)
+   * ID следующего словаря в ленте сессии
    * @example 2
    */
   nextId: number;
+  /**
+   * Порядковый номер карточки в ленте сессии (с 0), null - словаря нет в ленте
+   * @example 0
+   */
+  position: number | null;
+  /**
+   * Размер ленты сессии в Redis
+   * @example 100
+   */
+  feedSize: number;
 }
 
 export interface DictDetailDto {
@@ -360,11 +401,11 @@ export class Api<
 > extends HttpClient<SecurityDataType> {
   dicts = {
     /**
-     * @description Доступно гостю. Для авторизованного пользователя isMine = 1 у его словарей.
+     * @description Доступно гостю. Пагинация: page (с 1) и limit (до 100). Сортировка по нижней дате. В ответе total - всего словарей с учётом фильтра, timeMs - время запросов к БД. Для авторизованного пользователя isMine = 1 у его словарей.
      *
      * @tags Словари архаизмов
      * @name List
-     * @summary Список опубликованных словарей с фильтром по startDate
+     * @summary Страница опубликованных словарей с фильтром по startDate
      * @request GET:/api/dicts
      */
     list: (
@@ -374,10 +415,22 @@ export class Api<
          * @example "1700-01-01"
          */
         startDate?: string;
+        /**
+         * Номер страницы, начиная с 1
+         * @default 1
+         * @example 1
+         */
+        page?: number;
+        /**
+         * Размер страницы (не больше 100)
+         * @default 12
+         * @example 12
+         */
+        limit?: number;
       },
       params: RequestParams = {},
     ) =>
-      this.request<DictListItemDto[], any>({
+      this.request<DictListPageDto, any>({
         path: `/api/dicts`,
         method: "GET",
         query: query,
@@ -406,22 +459,38 @@ export class Api<
       }),
 
     /**
-     * @description Доступно гостю. Для авторизованного пользователя liked = 1, если он поставил лайк.
+     * @description Вызывается при загрузке приложения. Сессия ленты - кука feedId (выдаётся автоматически, авторизация не нужна). В Redis ключ feed:<feedId> - список id, индекс - порядковый номер карточки.
+     *
+     * @tags Словари архаизмов
+     * @name InitFeed
+     * @summary Сформировать ленту сессии: 100 случайных неповторяющихся словарей в Redis
+     * @request POST:/api/dicts/feed
+     */
+    initFeed: (params: RequestParams = {}) =>
+      this.request<FeedInitDto, any>({
+        path: `/api/dicts/feed`,
+        method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Доступно гостю. Без id - первая карточка ленты. После 100-й карточки next=true формирует новые 100. Для авторизованного пользователя liked = 1, если он поставил лайк.
      *
      * @tags Словари архаизмов
      * @name Feed
-     * @summary Лента: опубликованный словарь по id, с next=true — следующий за ним
+     * @summary Лента сессии из Redis: словарь по id, с next=true - следующий в ленте
      * @request GET:/api/dicts/feed
      */
     feed: (
-      query: {
+      query?: {
         /**
-         * ID опубликованного словаря (обязательно)
+         * ID словаря. Без id - первая карточка ленты сессии из Redis
          * @example 1
          */
-        id: number;
+        id?: number;
         /**
-         * true — вернуть словарь, следующий за id
+         * true - вернуть словарь, следующий за id в ленте сессии
          * @example true
          */
         next?: boolean;

@@ -2,27 +2,35 @@ import { useEffect, useState, type FC } from 'react';
 import { Alert, Spinner } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import { ArchaismDictCard } from '../components/ArchaismDictCard';
+import { Pagination } from '../components/Pagination';
 import { StartDateFilter } from '../components/StartDateFilter';
 import { IS_PAGES, ROUTES } from '../Routes';
 import { useAppDispatch, useAppSelector } from '../store';
-import { deleteArchaismDict, fetchArchaismDicts, setStartDate } from '../store/archaismDictsSlice';
+import { deleteArchaismDict, fetchArchaismDicts, setPage, setStartDate } from '../store/archaismDictsSlice';
 
 const CatalogPage: FC = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const { startDate, list, listLoading, isMock, error } = useAppSelector((state) => state.archaismDicts);
+  const { startDate, list, listLoading, isMock, error, page, total, totalPages, timeMs } = useAppSelector(
+    (state) => state.archaismDicts,
+  );
   const isAuthenticated = useAppSelector((state) => state.user.isAuthenticated);
   const [inputValue, setInputValue] = useState(startDate);
 
   useEffect(() => {
     void dispatch(fetchArchaismDicts());
-  }, [dispatch, isAuthenticated]);
+  }, [dispatch, isAuthenticated, page]);
 
   useEffect(() => setInputValue(startDate), [startDate]);
 
   const handleSearch = () => {
     dispatch(setStartDate(inputValue));
     void dispatch(fetchArchaismDicts());
+  };
+
+  const handlePageChange = (p: number) => {
+    dispatch(setPage(p));
+    document.querySelector('.screen-grid .scroll-area')?.scrollTo({ top: 0 });
   };
 
   const handleCardClick = (id: number) => navigate(`${ROUTES.FEED}/${id}`);
@@ -37,6 +45,11 @@ const CatalogPage: FC = () => {
           <Alert variant="warning" className="mock-alert">Сервер недоступен — показаны демо-данные</Alert>
         )}
         {error && <Alert variant="danger" className="mock-alert">{error}</Alert>}
+        {!isMock && timeMs !== null && (
+          <p className="list-info">
+            Найдено: {total.toLocaleString('ru-RU')} · страница {page} из {totalPages.toLocaleString('ru-RU')} · запрос к БД {timeMs} мс
+          </p>
+        )}
 
         {listLoading ? (
           <div className="loader">
@@ -57,6 +70,8 @@ const CatalogPage: FC = () => {
             ))}
           </div>
         )}
+
+        <Pagination currentPage={page} totalPages={totalPages} onPageChange={handlePageChange} />
       </div>
     </div>
   );

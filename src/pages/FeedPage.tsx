@@ -5,7 +5,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { toProxyUrl } from '../api';
 import { DEFAULT_VIDEO, formatDate, ROUTES, withBase } from '../Routes';
 import { useAppDispatch, useAppSelector, type RootState } from '../store';
-import { fetchArchaismDictFeed, fetchArchaismDicts, likeArchaismDict } from '../store/archaismDictsSlice';
+import { fetchArchaismDictFeed, likeArchaismDict } from '../store/archaismDictsSlice';
 
 const onVideoError = (e: SyntheticEvent<HTMLVideoElement>) => {
   const video = e.currentTarget;
@@ -20,7 +20,7 @@ const FeedPage: FC = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const store = useStore<RootState>();
-  const { feed: dict, feedLoading, error } = useAppSelector((state) => state.archaismDicts);
+  const { feed: dict, feedLoading, feedReady, error } = useAppSelector((state) => state.archaismDicts);
   const isAuthenticated = useAppSelector((state) => state.user.isAuthenticated);
   const [expanded, setExpanded] = useState(false);
   const loadedByNext = useRef<number | null>(null);
@@ -28,9 +28,13 @@ const FeedPage: FC = () => {
   useEffect(() => {
     setExpanded(false);
     if (!id) {
-      void dispatch(fetchArchaismDicts()).then(() => {
-        const [first] = store.getState().archaismDicts.list;
-        if (first) navigate(`${ROUTES.FEED}/${first.id}`, { replace: true });
+      if (!feedReady) return;
+      void dispatch(fetchArchaismDictFeed({})).then(() => {
+        const first = store.getState().archaismDicts.feed;
+        if (first) {
+          loadedByNext.current = first.id;
+          navigate(`${ROUTES.FEED}/${first.id}`, { replace: true });
+        }
       });
       return;
     }
@@ -40,7 +44,7 @@ const FeedPage: FC = () => {
       return;
     }
     void dispatch(fetchArchaismDictFeed({ id: Number(id) }));
-  }, [id, dispatch, navigate, store]);
+  }, [id, feedReady, dispatch, navigate, store]);
 
   const handleNext = async () => {
     if (!dict) return;
@@ -110,6 +114,12 @@ const FeedPage: FC = () => {
           <span className="date-value">{formatDate(dict.endDate)}</span>
         </div>
       </div>
+
+      {dict.position !== null && (
+        <div className="feed-position" title="Порядковый номер карточки в ленте сессии (Redis)">
+          {dict.position + 1} / {dict.feedSize}
+        </div>
+      )}
 
       <div className={`glass-card${expanded ? ' expanded' : ''}`}>
         <h2 className="feed-title">{dict.title}</h2>

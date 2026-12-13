@@ -599,3 +599,39 @@ body {
     box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
   }
 }
+
+.list-info {
+  margin: 4px 0 12px;
+  font-size: 13px;
+  color: var(--color-text-secondary, #5b6475);
+  text-align: center;
+}
+
+.dict-pagination {
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 16px 0 90px;
+}
+
+.dict-pagination .page-link {
+  color: #2d3b60;
+}
+
+.dict-pagination .active > .page-link,
+.dict-pagination .page-link.active {
+  background-color: #2d3b60;
+  border-color: #2d3b60;
+  color: #fff;
+}
+
+.feed-position {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 3;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: 13px;
+}

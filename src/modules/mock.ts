@@ -1,7 +1,7 @@
 import { withBase } from '../Routes';
 import type { ArchaismDictFeed } from './types';
 
-export const ARCHAISM_DICTS_MOCK: Omit<ArchaismDictFeed, 'nextId'>[] = [
+export const ARCHAISM_DICTS_MOCK: Omit<ArchaismDictFeed, 'nextId' | 'position' | 'feedSize'>[] = [
   {
     id: 1,
     title: 'Словарь архаизмов и терминов Петровской эпохи',

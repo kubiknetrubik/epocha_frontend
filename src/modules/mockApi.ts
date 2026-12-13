@@ -19,10 +19,10 @@ export const getMockArchaismDicts = (startDate?: string): ArchaismDictListItem[]
       isMine,
     }));
 
-export const getMockArchaismDictFeed = (id: number, next = false): ArchaismDictFeed | null => {
+export const getMockArchaismDictFeed = (id?: number, next = false): ArchaismDictFeed | null => {
   const list = published();
-  let index = list.findIndex((d) => d.id === id);
+  let index = id === undefined ? 0 : list.findIndex((d) => d.id === id);
   if (index < 0) return null;
   if (next) index = (index + 1) % list.length;
-  return { ...list[index], nextId: list[(index + 1) % list.length].id };
+  return { ...list[index], nextId: list[(index + 1) % list.length].id, position: index, feedSize: list.length };
 };

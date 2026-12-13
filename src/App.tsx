@@ -1,4 +1,4 @@
-import type { FC } from 'react';
+import { useEffect, type FC } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppLayout } from './AppLayout';
 import AddPage from './pages/AddPage';
@@ -6,8 +6,16 @@ import CatalogPage from './pages/CatalogPage';
 import FeedPage from './pages/FeedPage';
 import LoginPage from './pages/LoginPage';
 import { ROUTES } from './Routes';
+import { useAppDispatch } from './store';
+import { initFeed } from './store/archaismDictsSlice';
 
-const App: FC = () => (
+const App: FC = () => {
+  const dispatch = useAppDispatch();
+  useEffect(() => {
+    void dispatch(initFeed());
+  }, [dispatch]);
+
+  return (
   <Routes>
     <Route element={<AppLayout />}>
       <Route path={ROUTES.HOME} element={<Navigate to={ROUTES.FEED} replace />} />
@@ -19,6 +27,7 @@ const App: FC = () => (
       <Route path="*" element={<Navigate to={ROUTES.FEED} replace />} />
     </Route>
   </Routes>
-);
+  );
+};
 
 export default App;
