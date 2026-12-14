@@ -80,7 +80,7 @@ export const fetchArchaismDicts = createAsyncThunk(
 export const initFeed = createAsyncThunk('archaismDicts/initFeed', async (_, { rejectWithValue }) => {
   if (IS_PAGES) return rejectWithValue(USE_MOCK);
   try {
-    const { data } = await api.dicts.initFeed();
+    const { data } = await api.dicts.feed({});
     return data;
   } catch {
     return rejectWithValue(USE_MOCK);
@@ -90,7 +90,7 @@ export const initFeed = createAsyncThunk('archaismDicts/initFeed', async (_, { r
 export const fetchArchaismDictFeed = createAsyncThunk(
   'archaismDicts/fetchArchaismDictFeed',
   async ({ id, next = false }: { id?: number; next?: boolean }, { getState, rejectWithValue }) => {
-    if (IS_PAGES) return rejectWithValue(USE_MOCK);
+    if (IS_PAGES) return rejectWithValue(USE_MOCK); // GitHub Pages работает только с mock
     try {
       const { data } = await api.dicts.feed({ ...(id ? { id } : {}), next });
       return data;

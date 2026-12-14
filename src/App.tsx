@@ -11,6 +11,7 @@ import { initFeed } from './store/archaismDictsSlice';
 
 const App: FC = () => {
   const dispatch = useAppDispatch();
+
   useEffect(() => {
     void dispatch(initFeed());
   }, [dispatch]);

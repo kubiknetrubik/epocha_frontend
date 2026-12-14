@@ -45,19 +45,6 @@ export interface DictListPageDto {
   data: DictListItemDto[];
 }
 
-export interface FeedInitDto {
-  /**
-   * Сколько карточек попало в новую ленту
-   * @example 100
-   */
-  feedSize: number;
-  /**
-   * ID первой карточки ленты
-   * @example 17
-   */
-  firstId: number;
-}
-
 export interface DictFeedDto {
   /** @example 1 */
   id: number;
@@ -459,23 +446,7 @@ export class Api<
       }),
 
     /**
-     * @description Вызывается при загрузке приложения. Сессия ленты - кука feedId (выдаётся автоматически, авторизация не нужна). В Redis ключ feed:<feedId> - список id, индекс - порядковый номер карточки.
-     *
-     * @tags Словари архаизмов
-     * @name InitFeed
-     * @summary Сформировать ленту сессии: 100 случайных неповторяющихся словарей в Redis
-     * @request POST:/api/dicts/feed
-     */
-    initFeed: (params: RequestParams = {}) =>
-      this.request<FeedInitDto, any>({
-        path: `/api/dicts/feed`,
-        method: "POST",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * @description Доступно гостю. Без id - первая карточка ленты. После 100-й карточки next=true формирует новые 100. Для авторизованного пользователя liked = 1, если он поставил лайк.
+     * @description Доступно гостю. Без id - первая карточка ленты сессии (лента формируется при первом обращении). После 100-й карточки next=true формирует новые 100. Для авторизованного пользователя liked = 1, если он поставил лайк.
      *
      * @tags Словари архаизмов
      * @name Feed

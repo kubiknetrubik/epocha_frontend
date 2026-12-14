@@ -27,8 +27,8 @@ const FeedPage: FC = () => {
 
   useEffect(() => {
     setExpanded(false);
+    if (!feedReady) return;
     if (!id) {
-      if (!feedReady) return;
       void dispatch(fetchArchaismDictFeed({})).then(() => {
         const first = store.getState().archaismDicts.feed;
         if (first) {
